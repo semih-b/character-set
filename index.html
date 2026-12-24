@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character set in 3D</title>
+<meta name="description" content="14 original game characters to turn around, set in motion and take apart in the browser.">
+<meta property="og:type" content="website"><meta property="og:title" content="Character set in 3D"><meta property="og:description" content="14 original game characters to turn around, set in motion and take apart in the browser.">
+<meta property="og:url" content="https://semih-b.github.io/character-set/"><meta property="og:image" content="https://semih-b.github.io/character-set/media/oracle_front.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--room:#121514;--card:#1d2221;--line:#414a46;--ink:#f1ecdf;--soft:#b9bbaf;--cloth:#d6c39a;--scarf:#df6a4f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--room);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",system-ui,sans-serif}
+header,main,footer{max-width:1440px;margin:auto;padding-inline:clamp(16px,4vw,48px)}
+header{padding-top:clamp(32px,6vw,72px)}
+h1,strong{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;line-height:1.02}
+h1{font-size:clamp(44px,8vw,92px);margin:0 0 14px;text-wrap:balance}
+header p{margin:0;max-width:54ch;font-size:clamp(17px,1.6vw,20px);color:var(--soft)}
+#worlds{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 24px}
+button{font:inherit;color:inherit;min-height:44px;padding:6px 16px;border:1px solid var(--line);border-radius:4px;background:none;cursor:pointer}
+button:hover{border-color:var(--cloth)}button[aria-pressed=true]{background:var(--cloth);border-color:var(--cloth);color:#1d2221;font-weight:600}
+:focus-visible{outline:3px solid var(--scarf);outline-offset:3px}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:36px 20px}
+li a{display:block;color:inherit;text-decoration:none}
+.pic{display:block;position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:4px;background:#08090a;margin-bottom:14px}
+.pic img,.pic video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pic video{opacity:0;transition:opacity .25s}.pic video.on{opacity:1}
+.pic::after{content:"Open in 3D";position:absolute;left:12px;bottom:12px;padding:6px 12px;border-radius:4px;background:#121514e6;font-weight:600;font-size:15px}
+li a:hover .pic::after,li a:focus-visible .pic::after{background:var(--cloth);color:#1d2221}
+strong{display:block;font-size:30px}em{display:block;font-style:normal;color:var(--cloth)}
+li p{margin:8px 0 0;color:var(--soft);font-size:16px}
+footer{margin-top:64px;padding-block:28px 48px;border-top:1px solid var(--line);color:var(--soft);font-size:16px}footer p{margin:0;max-width:70ch}
+[hidden]{display:none!important}
+@media(max-width:560px){ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}strong{font-size:24px}li p{display:none}.pic::after{left:8px;bottom:8px;padding:4px 10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>14 characters in 3D</h1>
+<p>Original game characters from five kinds of worlds. Open one to turn it around, play its movements, take it apart and look at every texture.</p>
+<div id="worlds" role="group" aria-label="Kind of world"><button aria-pressed="true" data-world="">All 14</button><button aria-pressed="false" data-world="Fantasy">Fantasy 4</button><button aria-pressed="false" data-world="Western">Western 3</button><button aria-pressed="false" data-world="Superhero">Superhero 2</button><button aria-pressed="false" data-world="Science fiction">Science fiction 3</button><button aria-pressed="false" data-world="Horror">Horror 2</button></div>
+</header>
+<main><ul id="cards">
+<li data-world="Fantasy"><a href="oracle/"><span class="pic"><img src="media/oracle_front.jpg" alt=""  style="object-position:50% 50%"><video src="media/oracle_film.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span>
+<strong>Ondra</strong><em>The Wick-Keeper</em></a><p>People bring her a question and a stub of candle. She lets the wax fall, and the shape it takes is the answer. Her crown of candles has dripped on her for decades.</p></li>
+<li data-world="Western"><a href="automaton/"><span class="pic"><img src="media/automaton_front.jpg" alt=""  style="object-position:50% 50%"><video src="media/automaton_film.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span>
+<strong>Brasslung</strong><em>The Windwright</em></a><p>A mechanic built him from a boiler jacket, brass and walnut. He walks the high plains from wind pump to wind pump, and where others have a heart, he has a leather bellows that feels the wind.</p></li>
+<li data-world="Superhero"><a href="vigilante/"><span class="pic"><img src="media/vigilante_front.jpg" alt=""  style="object-position:50% 50%"><video src="media/vigilante_film.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span>
+<strong>Backstay</strong><em>The climber with the split cloak</em></a><p>Ivo Marlow climbs to people whom boats and vehicles cannot reach. He has no superpowers. His split cloak holds five air chambers and stiffens into a brake or a cushion for landing.</p></li>
+<li data-world="Fantasy"><a href="golem/"><span class="pic"><img src="media/golem_front.jpg" alt=""  style="object-position:50% 50%"><video src="media/golem_film.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span>
+<strong>Vardhal</strong><em>The Quern Warden</em></a><p>A guardian of a forest that has swallowed a village. The millstone in its open chest grinds acorns and pebbles, and the flour that trickles out makes seeds sprout along its path.</p></li>
+<li data-world="Science fiction"><a href="trooper/"><span class="pic"><img src="media/trooper_front.jpg" alt="" loading="lazy" style="object-position:50% 50%"><video src="media/trooper_film.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span>
+<strong>Tallow-4</strong><em>The Sump-Tender</em></a><p>A lone technician who relights burners on the sulphur flats of a distant moon. A folding fan of nine ceramic plates rides on the back, next to the gas tanks.</p></li>
+<li data-world="Horror"><a href="diver/"><span class="pic"><img src="media/diver_front.jpg" alt="" loading="lazy" style="object-position:50% 50%"><video src="media/diver_film.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span>
+<strong>Kettleback</strong><em>The diver who never came up</em></a><p>Bramm Sarrow went down in 1911 to close a sluice gate and never came up. His air hose is dead. Something on his back breathes for him now.</p></li>
+<li data-world="Fantasy"><a href="knight/"><span class="pic"><img src="media/knight_front.jpg" alt="" loading="lazy" style="object-position:50% 50%"><video src="media/knight_film.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span>
+<strong>Ser Ilvane Morrick</strong><em>The Moor-Warden</em></a><p>She escorts salt carts across a drowned moor and buries those who do not make it. Every piece of her armour comes from a different smith. Through the green lens she reads fog and tide marks.</p></li>
+<li data-world="Western"><a href="outlaw/"><span class="pic"><img src="media/outlaw_front.jpg" alt="" loading="lazy" style="object-position:50% 50%"><video src="media/outlaw_film.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span>
+<strong>Windwhisker</strong><em>The masked outlaw</em></a><p>Hollis Vane walks the dry salt country, reads storms, finds wells and carries survey mail between lonely farms. He carries no gun, only a measuring rod, a plumb-bob and a storm-glass. The stiff whiskers on his mask feel the wind.</p></li>
+<li data-world="Fantasy"><a href="beastfolk/"><span class="pic"><img src="media/beastfolk_front.jpg" alt="" loading="lazy" style="object-position:50% 50%"><video src="media/beastfolk_film.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span>
+<strong>Karrow Sedge</strong><em>The harness-maker</em></a><p>A pangolin who repairs boat harnesses between villages on stilts. Her scaly tail, with a brass pin in every fifth ring, is her measuring rule.</p></li>
+<li data-world="Horror"><a href="ghoul/"><span class="pic"><img src="media/ghoul_front.jpg" alt="" loading="lazy" style="object-position:70% 50%"><video src="media/ghoul_film.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span>
+<strong>The Ropewalk Hand</strong><em>The undead ropemaker</em></a><p>Ossian Vell twisted rope in a harbour workshop until the hook of his own machine caught him. The rope has grown into his arm, and its loose end trails behind his heel.</p></li>
+<li data-world="Western"><a href="drifter/"><span class="pic"><img src="media/drifter_front.jpg" alt="" loading="lazy" style="object-position:50% 50%"><video src="media/drifter_film.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span>
+<strong>Zeke Marrow</strong><em>The Wind-Pump Man</em></a><p>He rides from ranch to ranch and mends wind pumps. A tiny windmill cut from scrap tin turns on his hat and tells him the wind. He carries tools and a rope, but no gun.</p></li>
+<li data-world="Science fiction"><a href="courier/"><span class="pic"><img src="media/courier_front.jpg" alt="" loading="lazy" style="object-position:50% 50%"><video src="media/courier_film.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span>
+<strong>Neve Sorrel</strong><em>The courier called Wick</em></a><p>She carries what must not go through the networks: paper that has to stay dry, medicine that has to stay cold. Her hood catches the rain and leads it down her back into a glowing flask.</p></li>
+<li data-world="Superhero"><a href="heroine/"><span class="pic"><img src="media/heroine_front.jpg" alt="" loading="lazy" style="object-position:50% 50%"><video src="media/heroine_film.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span>
+<strong>Briony Vale</strong><em>The Graft-Mender</em></a><p>She mends storm-split trees with fast-setting resin, and injured people the same way. Her tool is a folding fan of amber glass ribs on her left forearm.</p></li>
+<li data-world="Science fiction"><a href="insectoid/"><span class="pic"><img src="media/insectoid_front.jpg" alt="" loading="lazy" style="object-position:50% 50%"><video src="media/insectoid_film.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span>
+<strong>Ossivane</strong><em>The Brine Gleaner</em></a><p>It gathers salt on a world without tides. It has no ears: it draws a spur across the ridges of its own shell and reads the echo with fine hairs.</p></li>
+</ul></main>
+<footer><p>Designed, modelled, textured and animated by an AI model, DeepSeek, which wrote a Blender script for every single part. What you see here are light web versions of the models.</p></footer>
+<script>
+const chips = document.querySelectorAll('#worlds button'), cards = document.querySelectorAll('#cards li')
+chips.forEach(b => { b.onclick = () => { chips.forEach(x => x.setAttribute('aria-pressed', x === b)); cards.forEach(c => { c.hidden = !!b.dataset.world && c.dataset.world !== b.dataset.world }) } })
+if (matchMedia('(hover:hover)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches) cards.forEach(c => {
+  const a = c.querySelector('a'), v = c.querySelector('video')
+  const on = () => v.play().then(() => v.classList.add('on')).catch(() => {}), off = () => { v.classList.remove('on'); v.pause() }
+  a.addEventListener('pointerenter', on); a.addEventListener('pointerleave', off); a.addEventListener('focus', on); a.addEventListener('blur', off)
+})
+</script>
+</body>
+</html>
