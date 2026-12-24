@@ -69,7 +69,7 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 6px}
 <body>
 <main id="stage" data-back="dark">
  <canvas id="view" tabindex="0" aria-label="3D model. Drag to turn, scroll or pinch to zoom."></canvas>
- <header><p class="ways"><a href="../">All characters</a><a href="../oracle/">Next: Ondra</a></p><h1 id="name">Ossivane</h1><p id="line">The Brine Gleaner</p></header>
+ <header><p class="ways"><a href="../">All characters</a><a href="../captain/">Next: Captain Maren Ashgrove</a></p><h1 id="name">Ossivane</h1><p id="line">The Brine Gleaner</p></header>
  <p id="hint"></p>
  <div id="cut" role="slider" tabindex="0" aria-label="Border between finished look and chosen look" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden></div>
  <div id="tag" aria-live="polite" hidden><b id="tagname"></b><p id="taginfo"></p><div><button id="tagonly">Only this part</button><button id="taghide">Hide part</button><button id="tagclose">Close</button></div></div>
@@ -82,15 +82,16 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 6px}
   <div class="row"><button id="wire" aria-pressed="false">Wireframe</button><button id="bones" aria-pressed="false">Skeleton</button><button id="relief" aria-pressed="true" hidden>Fine relief</button><button id="compare" aria-pressed="false" hidden>Compare with finished</button></div></section>
  <section id="move"><h2>Movement</h2><div class="modes" id="clips" role="radiogroup" aria-label="Movement"></div>
   <div class="row"><button id="play" aria-pressed="true">Playing</button></div>
+  <div id="faceset" hidden><h2 style="display:block;margin-top:14px">Face</h2><div class="modes" id="faces" role="radiogroup" aria-label="Facial expression"></div></div>
   <label class="line">Moment<input type="range" id="time" min="0" max="1000" value="0"></label>
   <label class="line">Speed<select id="speed"><option value="1">Normal</option><option value="0.5">Half</option><option value="0.25">Quarter</option><option value="0.1">One tenth</option></select></label></section>
  <section id="light"><h2>Light</h2>
   <label class="line">Direction<input type="range" id="sun" min="-180" max="180" value="0"></label>
   <label class="line">Strength<input type="range" id="power" min="20" max="220" value="100"></label>
   <label class="line">Backdrop<select id="back"><option value="dark">Dark</option><option value="grey">Grey</option><option value="light">Light</option></select></label></section>
- <section id="parts"><h2>Parts</h2><p class="note" style="margin:0 0 10px;min-height:0">Tick to show or hide. A name takes you to the part. Surfaces covered by clothes were cut away, as usual in games.</p><div class="row" style="margin:0 0 10px"><button id="all">Show all</button></div><ul id="list"></ul></section>
+ <section id="parts"><h2>Parts</h2><p class="note" id="covered" style="margin:0 0 10px;min-height:0">Tick to show or hide. A name takes you to the part. Surfaces covered by clothes were cut away, as usual in games.</p><div class="row" style="margin:0 0 10px"><button id="all">Show all</button></div><ul id="list"></ul></section>
  <section id="sheets"><h2>Texture sheets</h2><label class="line">On the model<select id="size"><option value="1024">1K, light</option><option value="2048">2K</option><option value="4096">4K, full detail</option></select></label><div id="maps" style="margin-top:14px"></div></section>
- <section id="facts"><h2>Numbers</h2><dl id="numbers"></dl><p class="note">Keys: <kbd>1</kbd> to <kbd>9</kbd> look, <kbd>W</kbd> wireframe, <kbd>B</kbd> skeleton, <kbd>Space</kbd> play or stop, <kbd>R</kbd> whole figure.</p></section>
+ <section id="facts"><h2>Numbers</h2><dl id="numbers"></dl><p class="note" id="keys">Keys: <kbd>1</kbd> to <kbd>9</kbd> look, <kbd>W</kbd> wireframe, <kbd>B</kbd> skeleton, <kbd>Space</kbd> play or stop, <kbd>R</kbd> whole figure.</p></section>
 </aside>
 <dialog id="big" aria-labelledby="bigname"><div><h2 id="bigname"></h2><button id="zoom" aria-pressed="false">Actual size</button><button id="shut">Close</button></div><div id="sheetbox" tabindex="0"><img id="bigimg" alt=""></div></dialog>
 
@@ -341,18 +342,30 @@ function go(target, from, distance) {
   redraw()
 }
 const reach = (size, wide) => { const v = Math.tan(camera.fov * Math.PI / 360); return Math.max(size / 2 / v, wide / 2 / v / camera.aspect) }
+const spread = s => { const wide = Math.hypot(s.x, s.z); return reach(Math.max(s.y, wide * .62) * 1.42, wide * 1.22) + wide * .25 }
 function box(list) {
   const b = new THREE.Box3(), v = new THREE.Vector3()
   for (const p of list) { const n = p.geometry.attributes.position.count, step = Math.max(1, n / 2500 | 0); for (let i = 0; i < n; i += step) b.expandByPoint(p.getVertexPosition(i, v).applyMatrix4(p.matrixWorld)) }
   return b
 }
-function eye(which) {
-  const h = whole.max.y - whole.min.y, mid = new THREE.Vector3(0, whole.min.y + h * .455, 0), far = reach(h * 1.3, 1.15)
+function eye(which, now) {
+  if (whole.isEmpty()) return                                              // still loading
+  const h = whole.max.y - whole.min.y, prop = !F.bones, slim = stage.clientWidth < 560      // on a phone the name stands above the head
+  const s = whole.getSize(new THREE.Vector3()), c = whole.getCenter(new THREE.Vector3()), mid = prop ? c : new THREE.Vector3(0, whole.min.y + h * (slim ? .6 : .455), s.z < h * .8 ? 0 : c.z)
+  const wide = s.z < h * .8 ? 1.15 : 1.08 * ({ side: s.z, front: s.x + s.z * .2, back: s.x + s.z * .3 }[which] || s.x * .9 + s.z * .45)      // an animal is longer than it is tall
+  const far = prop ? spread(s) : reach(h * (slim ? 1.62 : 1.3), wide) + (s.z < h * .8 ? 0 : s.z * .2)
+  if (prop && which === 'head') return go(mid, new THREE.Vector3(-.18, 1, .55), far)
   if (which === 'head') {
-    const b = box(pieces.filter(p => F.head.includes(F.groups[p.userData.group]))), s = b.getSize(new THREE.Vector3())
-    return go(b.getCenter(new THREE.Vector3()), new THREE.Vector3(-.42, .06, 1), reach(s.y * 1.35, s.x * 1.15))
+    const b = box(pieces.filter(p => F.head.includes(F.groups[p.userData.group]))), skull = F.faces?.length && scene.getObjectByName('head')
+    if (skull) { const c = skull.getWorldPosition(new THREE.Vector3()); b.expandByPoint(c.clone().add(new THREE.Vector3(-.1, -.07, 0))).expandByPoint(c.add(new THREE.Vector3(.1, .2, .1))) }      // the whole face, not only hair and hat
+    const s = b.getSize(new THREE.Vector3())
+    const deep = Math.max(0, s.z - .35) * .75                                // a long snout reaches towards the camera
+    return go(b.getCenter(new THREE.Vector3()), new THREE.Vector3(deep ? -.75 : -.42, deep ? .12 : .06, 1), reach(s.y * 1.35, Math.max(s.x * 1.15, deep ? s.z * .8 : 0)) + deep)
   }
-  go(mid, { whole: new THREE.Vector3(-.5, .1, 1), front: new THREE.Vector3(0, .04, 1), side: new THREE.Vector3(1, .04, 0), back: new THREE.Vector3(.22, .06, -1) }[which], far)
+  const way = { whole: prop ? new THREE.Vector3(.6, .34, 1) : new THREE.Vector3(-.5, .1, 1), front: new THREE.Vector3(0, .04, 1), side: new THREE.Vector3(1, .04, 0), back: new THREE.Vector3(.22, .06, -1) }[which]
+  if (!now) return go(mid, way, far)
+  controls.target.copy(mid)                                                // the first view, without a flight
+  camera.position.copy(mid).addScaledVector(way.normalize(), far)
 }
 function visit(group) {
   const b = box(pieces.filter(p => p.userData.group === group)), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()), d = camera.position.clone().sub(controls.target)
@@ -390,12 +403,26 @@ gl.setAnimationLoop(() => {
 })
 new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; gl.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); redraw() }).observe(stage)
 
+// ---------- facial expressions
+function face(k) {
+  S.face = k
+  for (const b of $('faces').children) b.setAttribute('aria-checked', +b.dataset.face === k)
+  const from = pieces.map(p => (p.morphTargetInfluences || []).slice()), t0 = performance.now()
+  const step = t => {
+    const x = calm ? 1 : Math.min(1, Math.max(0, (t - t0) / 220)), s = x * x * (3 - 2 * x)
+    pieces.forEach((p, i) => { const w = p.morphTargetInfluences; if (w) for (let j = 0; j < w.length; j++) w[j] = from[i][j] + ((j === k ? 1 : 0) - from[i][j]) * s })
+    redraw()
+    if (x < 1) requestAnimationFrame(step)
+  }
+  requestAnimationFrame(step)
+}
+
 // ---------- movements
 let fading = 0
 function clip(name) {
   S.clip = name
   const next = actions[name] || null
-  if (!next) { Object.values(actions).forEach(a => a.stop()); mixer.update(0); root.skeleton.pose(); action = null }
+  if (!next) { Object.values(actions).forEach(a => a.stop()); mixer.update(0); root.skeleton?.pose(); action = null }
   else if (next !== action) {
     if (action) { next.reset().play(); if (S.play && !calm) { action.fadeOut(.25); next.fadeIn(.25); fading = .3 } else action.stop() } else next.reset().setEffectiveWeight(1).play()
     action = next
@@ -428,10 +455,11 @@ function wire(on) {
   parts()
 }
 function twin(p, material) {
-  const t = new THREE.SkinnedMesh(p.geometry, material)
-  t.bind(p.skeleton, p.bindMatrix)
+  const t = p.isSkinnedMesh ? new THREE.SkinnedMesh(p.geometry, material) : new THREE.Mesh(p.geometry, material)
+  if (p.isSkinnedMesh) t.bind(p.skeleton, p.bindMatrix)
   t.frustumCulled = false
   t.userData = p.userData
+  if (p.morphTargetInfluences) { t.morphTargetInfluences = p.morphTargetInfluences; t.morphTargetDictionary = p.morphTargetDictionary }
   p.parent.add(t)
   return t
 }
@@ -458,8 +486,20 @@ function only(g) { S.off = F.groups.map((_, i) => i).filter(i => i !== g); parts
 function backdrop(b) { S.back = b; stage.dataset.back = b; $('back').value = b; floor.material.opacity = b === 'dark' ? .42 : .26; redraw() }
 function lighting() { const a = S.sun * Math.PI / 180; lamps.rotation.y = a; scene.environmentRotation.y = a; scene.environmentIntensity = 1.35 * S.power; key.intensity = 2.7 * S.power; rim.intensity = 2 * S.power; redraw() }
 function controlsOn() {
+  if (!F.bones) {
+    $('move').hidden = true
+    $('bones').hidden = true
+    document.querySelector('[data-eye=head]').textContent = 'Top'
+    document.querySelector('[data-eye=whole]').textContent = 'Whole prop'
+    $('covered').textContent = 'Tick to show or hide. A name takes you to the part.'
+    $('keys').hidden = true
+  }
   for (const [id, name] of MODES) { const b = make('button', name); b.dataset.mode = id; b.setAttribute('role', 'radio'); b.onclick = () => setMode(id); $('modes').append(b) }
   for (const c of ['Building pose', ...F.movements]) { const b = make('button', c); b.dataset.clip = c; b.setAttribute('role', 'radio'); b.onclick = () => clip(c); $('clips').append(b) }
+  if (F.faces?.length) {
+    $('faceset').hidden = false
+    for (const [k, c] of [[-1, 'Calm'], ...F.faces.map((c, i) => [i, c])]) { const b = make('button', c); b.dataset.face = k; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', k < 0); b.onclick = () => { face(k); if (k >= 0 && camera.position.distanceTo(controls.target) > 1.6) eye('head') }; $('faces').append(b) }
+  }
   F.groups.forEach((g, i) => {
     const li = make('li'), l = make('label'), c = make('input'), to = make('button', g), just = make('button', 'Only'), n = pieces.filter(p => p.userData.group === i).reduce((a, p) => a + p.userData.triangles, 0)
     c.type = 'checkbox'; c.id = `part${i}`; c.setAttribute('aria-label', `Show ${g}`)
@@ -483,8 +523,8 @@ function controlsOn() {
       row.append(b)
     }
   }
-  for (const [a, b] of [['Triangles', F.triangles.toLocaleString('en')], ['Points', F.points.toLocaleString('en')], ['Single objects', F.single || F.objects.length], ['Bones', F.bones], ['Movements', F.movements.join(', ')], ['Texture sheets', `${F.sheets.length} sets, made in 4K`], ['Height', `${(whole.max.y - whole.min.y).toFixed(2)} m`]]) $('numbers').append(make('dt', a), make('dd', b))
-  const names = { see: 'Look', move: 'Movement', light: 'Light', parts: 'Parts', sheets: 'Textures', facts: 'Numbers' }
+  for (const [a, b] of [['Triangles', F.triangles.toLocaleString('en')], ['Points', F.points.toLocaleString('en')], ['Single objects', F.single || F.objects.length], ...(F.bones ? [['Bones', F.bones], ['Movements', F.movements.join(', ')]] : []), ['Texture sheets', `${F.sheets.length} ${F.sheets.length > 1 ? "sets" : "set"}, made in 4K`], F.bones ? ['Height', `${(whole.max.y - whole.min.y).toFixed(2)} m`] : ['Size', whole.getSize(new THREE.Vector3()).toArray().map(x => x.toFixed(2)).join(' × ') + ' m']]) $('numbers').append(make('dt', a), make('dd', b))
+  const names = { see: 'Look', ...(F.bones ? { move: 'Movement' } : {}), light: 'Light', parts: 'Parts', sheets: 'Textures', facts: 'Numbers' }
   for (const [id, name] of Object.entries(names)) { const b = make('button', name); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === 'see'); b.onclick = () => { for (const k of Object.keys(names)) $(k).classList.toggle('on', k === id); for (const t of $('tabs').children) t.setAttribute('aria-selected', t === b); $('panel').scrollTop = 0 }; $('tabs').append(b) }
 }
 $('wire').onclick = () => wire(!S.wire)
@@ -525,7 +565,7 @@ canvas.addEventListener('wheel', () => { $('hint').style.opacity = 0; flight = n
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|BUTTON)$/.test(e.target.tagName) && e.key === ' ' || e.target.tagName === 'SELECT' || $('big').open || !pieces.length) return
   const k = e.key.toLowerCase()
-  if (k >= '1' && k <= '9') setMode(MODES[k - 1][0]); else if (k === 'w') wire(!S.wire); else if (k === 'b') skeleton(!S.bones); else if (k === 'r') eye('whole'); else if (k === ' ') { play(!S.play); e.preventDefault() }
+  if (k >= '1' && k <= '9') setMode(MODES[k - 1][0]); else if (k === 'w') wire(!S.wire); else if (k === 'b' && F.bones) skeleton(!S.bones); else if (k === 'r') eye('whole'); else if (k === ' ') { play(!S.play); e.preventDefault() }
 })
 $('hint').textContent = matchMedia('(pointer:coarse)').matches ? 'Turn with one finger, zoom with two. Tap a part for its name.' : 'Drag to turn, scroll to zoom, right-drag to move. Click a part to name it, double-click to look closer.'
 setTimeout(() => { $('hint').style.opacity = 0 }, 14000)
@@ -544,7 +584,8 @@ async function start() {
   for (const [name, n] of F.labels) { slice[name] = bytes.subarray(at, at + n); at += n }
   scene.add(gltf.scene)
   gltf.scene.updateMatrixWorld(true)
-  gltf.scene.traverse(o => { if (o.isSkinnedMesh) pieces.push(o) })
+  gltf.scene.traverse(o => { if (o.isMesh) pieces.push(o) })
+  const prop = !F.bones
   for (const p of pieces) {
     const name = p.material.name, [sheet, group] = name.split('|'), own = slice[name], index = p.geometry.index, obj = new Float32Array(p.geometry.attributes.position.count), count = {}
     for (let i = 0; i < own.length; i++) { count[own[i]] = (count[own[i]] || 0) + 1; for (let k = 0; k < 3; k++) obj[index.getX(i * 3 + k)] = own[i] }
@@ -561,8 +602,28 @@ async function start() {
   for (const c of gltf.animations) actions[c.name] = mixer.clipAction(c)
   controlsOn()
   const h = whole.max.y - whole.min.y
-  controls.target.set(0, whole.min.y + h * .455, 0)
-  camera.position.copy(controls.target).addScaledVector(new THREE.Vector3(-.5, .1, 1).normalize(), reach(h * 1.3, 1.15))
+  if (prop) {
+    const s = whole.getSize(new THREE.Vector3()), k = Math.max(s.x, s.y, s.z) / 1.9
+    whole.getCenter(controls.target)
+    camera.position.copy(controls.target).addScaledVector(new THREE.Vector3(.6, .34, 1).normalize(), spread(s))
+    aim.position.copy(controls.target)                                     // light, shadow and the close limit in the size of the thing
+    key.position.set(-2.2, 2.6, 3).multiplyScalar(k * 1.2).add(controls.target)
+    rim.position.set(2.2, 1.8, -3).multiplyScalar(k * 1.2).add(controls.target)
+    Object.assign(key.shadow.camera, { left: -1.5 * k, right: 1.5 * k, top: 1.5 * k, bottom: -1.5 * k, near: .2 * k, far: 9 * k })
+    key.shadow.camera.updateProjectionMatrix()
+    key.shadow.normalBias = .012 * k
+    blob.scale.set(Math.max(.2, s.x * 1.25), 1, Math.max(.2, s.z * 1.35))
+    blob.position.set(controls.target.x, .001, controls.target.z)
+    floor.scale.setScalar(Math.max(.3, k))
+    controls.minDistance = .08 * k
+    controls.maxDistance = 9 * k
+    camera.near = .01 * k
+    camera.updateProjectionMatrix()
+    lamps.position.copy(controls.target)                                   // the lamps turn round the middle of the thing
+    for (const l of [key, rim]) l.position.sub(controls.target)
+  } else {
+    eye('whole', true)
+  }
   for (const o of [...$('size').options]) if (!Object.keys(F.sizes).some(p => p.startsWith(o.value / 1024 + 'k/'))) o.remove()
   $('size').value = S.size
   $('speed').value = S.speed
@@ -572,14 +633,15 @@ async function start() {
   $('turn').setAttribute('aria-pressed', S.turn)
   $('compare').setAttribute('aria-pressed', S.compare)
   $('relief').setAttribute('aria-pressed', S.relief)
-  backdrop(S.back); lighting(); setMode(S.mode); cut(S.cut); play(S.play); clip(S.clip); parts()
+  backdrop(S.back); lighting(); setMode(S.mode); cut(S.cut); parts()
+  if (F.bones) { play(S.play); clip(S.clip) } else if (!calm) { S.turn = controls.autoRotate = true; $('turn').setAttribute('aria-pressed', true) }
   if (S.wire) wire(true)
   if (S.bones) skeleton(true)
   if (S.size > 1024 && F.sizes[`1k/${F.sheets[0]}_base.webp`]) await dressing(1024)   // something to see at once, then the sharper ones
   await dressing(S.size)
 }
 start().catch(trouble)
-window.viewer = { gl, draw, mixerStep: d => { mixer.update(d); draw() }, S, pieces, setMode, clip, play, eye, mark, only, wire, skeleton, scene, camera, controls, redraw, maps }
+window.viewer = { face, gl, draw, mixerStep: d => { mixer.update(d); draw() }, S, pieces, setMode, clip, play, eye, mark, only, wire, skeleton, scene, camera, controls, redraw, maps }
 </script>
 </body>
 </html>
