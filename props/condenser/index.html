@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Low-Arc Mist Ladder in 3D</title>
+<meta name="description" content="Made in 2277 for a roof seed nursery without a water line, this fourth unit is the only one still working. A 2283 drop cracked the rear-left body; a fitter repaired it with alloy staples and a replacement handle.">
+<meta property="og:type" content="website"><meta property="og:title" content="Low-Arc Mist Ladder, a ceramic roof-mist condenser"><meta property="og:description" content="Made in 2277 for a roof seed nursery without a water line, this fourth unit is the only one still working. A 2283 drop cracked the rear-left body; a fitter repaired it with alloy staples and a replacement handle.">
+<meta property="og:url" content="https://semih-b.github.io/character-set/props/condenser/"><meta property="og:image" content="https://semih-b.github.io/character-set/props/media/condenser_front.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--room:#1d2221;--panel:#262c2a;--line:#414a46;--ink:#f1ecdf;--soft:#b9bbaf;--cloth:#d6c39a;--scarf:#df6a4f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--room);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",system-ui,sans-serif;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) 348px;overflow:hidden}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:23px;margin-bottom:12px}
+p{margin:0}button,select,input{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);border-radius:4px;background:none;padding:6px 12px;cursor:pointer;text-align:start}
+button:hover{border-color:var(--cloth)}
+button[aria-pressed=true],button[aria-checked=true],button[aria-selected=true]{background:var(--cloth);border-color:var(--cloth);color:#1d2221;font-weight:600}
+:focus-visible{outline:3px solid var(--scarf);outline-offset:2px}
+main{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 62%,var(--mid),var(--far) 78%);--mid:#59625d;--far:#222826}
+main[data-back=grey]{--mid:#a3a69e;--far:#73786f}main[data-back=light]{--mid:#fbf8f0;--far:#cfcabb}
+main[data-back=light] header{color:#1d2221}
+canvas#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas#view:active{cursor:grabbing}
+header{position:absolute;inset:16px auto auto 20px;pointer-events:none}
+#hint{position:absolute;left:20px;bottom:78px;max-width:30ch;font-size:15px;pointer-events:none;transition:opacity .4s;background:#262c2ae8;color:var(--ink);padding:10px 12px;border-radius:4px}
+#tools{position:absolute;left:20px;right:20px;bottom:18px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+#tools button{flex:none;background:#262c2ae0;color:var(--ink)}#tools button[aria-pressed=true]{background:var(--cloth);color:#1d2221}
+#wait{position:absolute;inset:auto 20px 84px;max-width:340px;background:#262c2af0;padding:12px 14px;border-radius:4px}
+progress{display:block;width:100%;height:8px;margin-top:8px;accent-color:var(--scarf)}
+#cut{position:absolute;top:0;bottom:0;width:44px;margin-left:-22px;cursor:ew-resize;touch-action:none}
+#cut::before{content:"";position:absolute;inset:0 21px;background:var(--ink)}
+#cut::after{content:"";position:absolute;top:50%;left:7px;width:30px;height:46px;margin-top:-23px;border-radius:4px;background:var(--scarf);border:2px solid var(--ink)}
+#tag{position:absolute;right:16px;top:16px;max-width:min(270px,60%);background:#262c2af0;padding:12px 14px;border-radius:4px}
+#tag b{display:block;overflow-wrap:anywhere}#tag p{font-size:15px;color:var(--soft)}#tag div{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+aside{background:var(--panel);overflow-y:auto;padding:4px 20px 28px}
+section{padding:20px 0;border-bottom:1px solid var(--line)}section:last-child{border:0}
+nav{display:none}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.row button{flex:1 1 auto;text-align:center}
+.ways{display:flex;flex-wrap:wrap;gap:0 20px}.ways a{pointer-events:auto;display:inline-flex;align-items:center;min-height:40px;color:inherit;text-underline-offset:4px}.ways a:hover{color:var(--cloth)}
+main[data-back=light] .ways a:hover{color:#8a3a26}
+.note{color:var(--soft);font-size:15px;margin-top:10px;min-height:3em}
+label.line{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:10px;min-height:44px}
+input[type=range]{width:100%;height:44px;accent-color:var(--scarf);margin:0}
+select{min-height:44px;background:var(--room);border:1px solid var(--line);border-radius:4px;padding:0 8px;width:100%}
+#list{list-style:none;padding:0;margin:0}#list li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;border-top:1px solid var(--line)}
+#list label{display:grid;place-items:center;height:46px}#list input{width:20px;height:20px;accent-color:var(--cloth)}
+#list button{border:0;padding:6px 4px}#list button span{display:block;font-size:14px;color:var(--soft)}#list button:last-child{text-decoration:underline;text-underline-offset:3px;color:var(--cloth);padding-inline:10px}
+.maps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 18px}
+.maps button{padding:0;border:1px solid var(--line);min-height:0;aspect-ratio:1;overflow:hidden;background:#000}.maps img{width:100%;height:100%;display:block}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:0}dt{color:var(--soft)}dd{margin:0;text-align:end;font-weight:600}
+dialog{width:min(96vw,1100px);max-height:94vh;padding:0;overflow:hidden;border:0;border-radius:4px;background:var(--room);color:var(--ink)}dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+dialog::backdrop{background:#000a}dialog>div:first-child{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px}dialog h2{flex:1 1 200px;margin:0}
+#sheetbox{overflow:auto;max-height:calc(92vh - 130px)}#sheetbox img{display:block;width:100%;height:auto;margin:auto}#sheetbox.real img{width:2048px}#sheetbox:not(.real) img{max-width:calc(92vh - 132px)}
+kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 6px}
+@media(max-width:820px){
+ body{grid-template:minmax(0,1fr) auto minmax(0,37%)/minmax(0,1fr)}
+ nav{display:flex;overflow-x:auto;scrollbar-width:none;background:var(--panel);gap:6px;padding:8px 16px;border-bottom:1px solid var(--line)}nav button{flex:none}
+ aside{padding:0 16px 16px}section{display:none;border:0;padding:12px 0}section.on{display:block}section h2{display:none}
+ header{left:16px;top:12px}#tools{left:16px;right:16px;bottom:10px}#hint{left:16px;bottom:64px}#wait{inset:auto 16px 66px}.modes{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.note{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="stage" data-back="dark">
+ <canvas id="view" tabindex="0" aria-label="3D model. Drag to turn, scroll or pinch to zoom."></canvas>
+ <header><p class="ways"><a href="../../#props">All props</a><a href="../bell/">Next: The Harbour Bell</a></p><h1 id="name">Low-Arc Mist Ladder</h1><p id="line">A ceramic roof-mist condenser</p></header>
+ <p id="hint"></p>
+ <div id="cut" role="slider" tabindex="0" aria-label="Border between finished look and chosen look" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden></div>
+ <div id="tag" aria-live="polite" hidden><b id="tagname"></b><p id="taginfo"></p><div><button id="tagonly">Only this part</button><button id="taghide">Hide part</button><button id="tagclose">Close</button></div></div>
+ <div id="wait" role="status"><span id="say">Loading the model</span><progress id="bar" max="1" value="0"></progress></div>
+ <div id="tools"><button data-eye="whole">Whole figure</button><button data-eye="front">Front</button><button data-eye="side">Side</button><button data-eye="back">Back</button><button data-eye="head">Head</button><button id="turn" aria-pressed="false">Turntable</button><button id="full">Full screen</button></div>
+</main>
+<nav id="tabs" role="tablist" aria-label="Controls"></nav>
+<aside id="panel">
+ <section id="see" class="on"><h2>Look</h2><div class="modes" id="modes" role="radiogroup" aria-label="Look"></div><p class="note" id="about"></p>
+  <div class="row"><button id="wire" aria-pressed="false">Wireframe</button><button id="bones" aria-pressed="false">Skeleton</button><button id="relief" aria-pressed="true" hidden>Fine relief</button><button id="compare" aria-pressed="false" hidden>Compare with finished</button></div></section>
+ <section id="move"><h2>Movement</h2><div class="modes" id="clips" role="radiogroup" aria-label="Movement"></div>
+  <div class="row"><button id="play" aria-pressed="true">Playing</button></div>
+  <div id="faceset" hidden><h2 style="display:block;margin-top:14px">Face</h2><div class="modes" id="faces" role="radiogroup" aria-label="Facial expression"></div></div>
+  <label class="line">Moment<input type="range" id="time" min="0" max="1000" value="0"></label>
+  <label class="line">Speed<select id="speed"><option value="1">Normal</option><option value="0.5">Half</option><option value="0.25">Quarter</option><option value="0.1">One tenth</option></select></label></section>
+ <section id="light"><h2>Light</h2>
+  <label class="line">Direction<input type="range" id="sun" min="-180" max="180" value="0"></label>
+  <label class="line">Strength<input type="range" id="power" min="20" max="220" value="100"></label>
+  <label class="line">Backdrop<select id="back"><option value="dark">Dark</option><option value="grey">Grey</option><option value="light">Light</option></select></label></section>
+ <section id="parts"><h2>Parts</h2><p class="note" id="covered" style="margin:0 0 10px;min-height:0">Tick to show or hide. A name takes you to the part. Surfaces covered by clothes were cut away, as usual in games.</p><div class="row" style="margin:0 0 10px"><button id="all">Show all</button></div><ul id="list"></ul></section>
+ <section id="sheets"><h2>Texture sheets</h2><label class="line">On the model<select id="size"><option value="1024">1K, light</option><option value="2048">2K</option><option value="4096">4K, full detail</option></select></label><div id="maps" style="margin-top:14px"></div></section>
+ <section id="facts"><h2>Numbers</h2><dl id="numbers"></dl><p class="note" id="keys">Keys: <kbd>1</kbd> to <kbd>9</kbd> look, <kbd>W</kbd> wireframe, <kbd>B</kbd> skeleton, <kbd>Space</kbd> play or stop, <kbd>R</kbd> whole figure.</p></section>
+</aside>
+<dialog id="big" aria-labelledby="bigname"><div><h2 id="bigname"></h2><button id="zoom" aria-pressed="false">Actual size</button><button id="shut">Close</button></div><div id="sheetbox" tabindex="0"><img id="bigimg" alt=""></div></dialog>
+
+<script>
+setTimeout(() => { if (!window.viewerStarted) document.getElementById('say').textContent = 'The 3D library did not load. Check the connection and open the page again.' }, 25000)
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+window.viewerStarted = true
+const $ = id => document.getElementById(id), make = (tag, text) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e }
+const small = Math.min(screen.width, screen.height) < 700, calm = matchMedia('(prefers-reduced-motion:reduce)').matches
+
+// ---------- what is chosen; survives a new version of the page
+const S = Object.assign({ mode: 'finished', wire: false, bones: false, relief: true, compare: false, cut: .5, clip: 'Idle', play: !calm, speed: 1, sun: 0, power: 1, back: 'dark', turn: false, off: [], size: small ? 1024 : 2048 }, window.claude?.hot?.data ?? {})
+window.claude?.hot?.snapshot?.(() => S)
+const MODES = [
+  ['finished', 'Finished', 'All texture sheets together under studio light.'],
+  ['clay', 'Clay', 'The shape without colour. The fine relief comes from the normal map: switch it off to see the bare mesh.'],
+  ['base', 'Base colour', 'The painted colour alone, without light and shadow.'],
+  ['normal', 'Normal map', 'Relief that the texture adds. Light blue is flat, other colours tilt the surface.'],
+  ['rough', 'Roughness', 'White is matt, black is shiny.'],
+  ['metal', 'Metalness', 'White is metal, black is everything else.'],
+  ['ao', 'Occlusion', 'Dark where little light gets in: folds, seams and gaps.'],
+  ['uv', 'UV checker', 'Squares of equal size mean that the texture is spread evenly and not stretched.'],
+  ['sheet', 'Sheet areas', 'Each colour is one of the texture sheets.'],
+  ['part', 'Part areas', 'Each colour is one part of the list.'],
+]
+
+// ---------- files with real progress
+let F, loaded = 0, wanted = 0
+const show = text => { if (text) $('say').textContent = text; $('bar').value = wanted ? loaded / wanted : 0; $('wait').hidden = !wanted || loaded >= wanted && !text }
+async function file(path) {
+  const r = await fetch(path)
+  if (!r.ok) throw Error(`${path} did not load (${r.status})`)
+  const reader = r.body.getReader(), bits = []
+  for (;;) { const { done, value } = await reader.read(); if (done) break; bits.push(value); loaded += value.length; show() }
+  return new Blob(bits)
+}
+const picture = async path => { const b = await file(path); try { return await createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }) } catch { return createImageBitmap(b) } }
+
+// ---------- studio
+const canvas = $('view'), stage = $('stage')
+let gl
+try { gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }) } catch (e) { $('say').textContent = 'This browser cannot show 3D graphics (WebGL is off).'; throw e }
+gl.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2))
+gl.toneMapping = THREE.NeutralToneMapping
+gl.shadowMap.enabled = true
+gl.shadowMap.type = THREE.PCFSoftShadowMap
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, .02, 60), controls = new OrbitControls(camera, canvas)
+Object.assign(controls, { enableDamping: !calm, dampingFactor: .09, minDistance: .12, maxDistance: 14, autoRotateSpeed: 1.6, zoomToCursor: true })
+function studio() {
+  const room = new THREE.Scene(), box = new THREE.Mesh(new THREE.BoxGeometry(12, 8, 12), new THREE.MeshBasicMaterial({ color: 0x34383a, side: THREE.BackSide }))
+  box.position.y = 2.5
+  room.add(box)
+  for (const [w, h, x, y, z, c, k] of [[2.6, 2.6, -3.4, 4.2, 4.2, '#fff0dc', 15], [4, 3.4, 4.8, 1.8, 3.6, '#d3e0f5', 2.4], [1.4, 3.6, 3.8, 3.2, -4.4, '#ffe4c4', 15], [1.4, 3.6, -4.4, 2.8, -3.8, '#d0e0f8', 11], [5, 5, 0, 6.3, 0, '#ffffff', 1.6]]) {
+    const lamp = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide }))
+    lamp.position.set(x, y, z)
+    lamp.lookAt(0, 1, 0)
+    room.add(lamp)
+  }
+  return new THREE.PMREMGenerator(gl).fromScene(room, .02).texture
+}
+scene.environment = studio()
+const lamps = new THREE.Group(), key = new THREE.DirectionalLight('#fff0dc', 2.1), rim = new THREE.DirectionalLight('#ffe4c4', 1.5)
+key.position.set(-2.2, 3.4, 3)
+rim.position.set(2.2, 2.6, -3)
+key.castShadow = true
+key.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048)
+Object.assign(key.shadow.camera, { left: -1.5, right: 1.5, top: 1.8, bottom: -1.5, near: .5, far: 9 })
+key.shadow.bias = -.0004
+key.shadow.normalBias = .012
+const aim = new THREE.Object3D()
+aim.position.y = .95
+key.target = rim.target = aim
+lamps.add(key, rim)
+scene.add(lamps, aim)
+const floor = new THREE.Mesh(new THREE.CircleGeometry(4, 48).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: .38 }))
+floor.receiveShadow = true
+const soft = document.createElement('canvas')
+soft.width = soft.height = 128
+{ const x = soft.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,.62)'); g.addColorStop(.5, 'rgba(0,0,0,.22)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128) }
+const blob = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(soft), transparent: true, depthWrite: false, toneMapped: false }))
+blob.position.y = .001
+const extras = new THREE.Group()
+extras.add(floor, blob)
+scene.add(extras)
+
+// ---------- looks
+const pieces = [], wires = [], maps = {}, cache = new Map()
+const back = { side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }
+const COLOURS = ['#d8654a', '#5f8f8a', '#d8b45c', '#7f7bb0', '#8fa65a', '#c98aa0', '#5d86b8', '#b77b45', '#a9b0a6', '#74a88a', '#d39a7a', '#94709a', '#c9c37a', '#6f8c60', '#b85f6e', '#84b3c4', '#9a8b72']
+function flat(map, code) {
+  const m = new THREE.MeshBasicMaterial({ map, toneMapped: false, ...back })
+  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `vec4 t=texture2D(map,vMapUv);${code}`) }
+  m.customProgramCacheKey = () => code
+  return m
+}
+const channel = c => `diffuseColor.rgb=pow(vec3(t.${c}),vec3(2.2));`
+let grid
+function checker() {
+  if (grid) return grid
+  const c = document.createElement('canvas'), n = 32, k = 64
+  c.width = c.height = n * k
+  const x = c.getContext('2d')
+  x.font = '600 24px sans-serif'
+  x.textAlign = 'center'
+  x.textBaseline = 'middle'
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    x.fillStyle = (i + j) % 2 ? `hsl(${i / n * 330} 42% 62%)` : `hsl(${i / n * 330} 30% ${26 + j / n * 14}%)`
+    x.fillRect(i * k, j * k, k, k)
+    x.fillStyle = (i + j) % 2 ? '#1d2221' : '#f1ecdf'
+    x.fillText(String.fromCharCode(65 + j % 26) + (i + 1), i * k + k / 2, j * k + k / 2)
+  }
+  grid = new THREE.CanvasTexture(c)
+  grid.flipY = false
+  grid.colorSpace = THREE.SRGBColorSpace
+  grid.anisotropy = 8
+  return grid
+}
+function pane(mode, sheet, g) {                                              // see-through glass
+  const id = `glass,${sheet},${mode === 'finished'}`
+  if (cache.has(id)) return cache.get(id)
+  const own = { side: THREE.DoubleSide, transparent: true, depthWrite: false, metalness: 0 }
+  const made = new THREE.MeshStandardMaterial(mode === 'finished' ? { ...own, color: new THREE.Color().setRGB(...g.color), opacity: g.alpha, roughness: g.rough } : { ...own, color: '#9db3b5', opacity: .28, roughness: .3 })
+  cache.set(id, made)
+  return made
+}
+function look(mode, sheet, group) {
+  if (F.glass?.[sheet]) return pane(mode, sheet, F.glass[sheet])
+  const m = maps[sheet], bare = mode === 'clay' && !S.relief
+  if (!m && !['uv', 'sheet', 'part'].includes(mode)) mode = 'raw'
+  const id = [mode, mode === 'part' ? group : sheet, bare].join()
+  if (cache.has(id)) return cache.get(id)
+  const std = o => new THREE.MeshStandardMaterial({ ...back, ...o }), tilt = new THREE.Vector2(1, -1)
+  const made = {
+    raw: () => std({ color: '#b5ad9d', roughness: .8 }),
+    finished: () => std({ map: m.base, normalMap: m.normal, normalScale: tilt, roughnessMap: m.orm, metalnessMap: m.orm, aoMap: m.orm, roughness: 1, metalness: 1, ...(m.glow ? { emissive: '#ffffff', emissiveMap: m.glow, emissiveIntensity: Math.min(F.glow[sheet], 3) } : {}) }),
+    clay: () => std({ color: '#b5ad9d', roughness: .78, ...(bare ? {} : { normalMap: m.normal, normalScale: tilt }) }),
+    base: () => flat(m.base, 'diffuseColor=t;'),
+    normal: () => flat(m.normal, 'diffuseColor.rgb=pow(t.rgb,vec3(2.2));'),
+    ao: () => flat(m.orm, channel('r')), rough: () => flat(m.orm, channel('g')), metal: () => flat(m.orm, channel('b')),
+    uv: () => std({ map: checker(), roughness: .9 }),
+    sheet: () => std({ color: COLOURS[F.sheets.indexOf(sheet)], roughness: .75 }),
+    part: () => std({ color: COLOURS[group % COLOURS.length], roughness: .75 }),
+  }[mode]()
+  cache.set(id, made)
+  return made
+}
+const dress = mode => { for (const p of pieces) p.material = look(mode, p.userData.sheet, p.userData.group) }
+
+// ---------- texture sheets on the model
+const room2d = n => { const c = document.createElement('canvas'); c.width = c.height = n; return c }
+const free = im => { if (im.close) im.close(); else im.width = im.height = 0 }
+function texture(im, colour) {
+  const t = new THREE.Texture(im)
+  t.flipY = false
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.colorSpace = colour ? THREE.SRGBColorSpace : THREE.NoColorSpace
+  t.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy())
+  t.needsUpdate = true
+  gl.initTexture(t)
+  free(im)
+  return t
+}
+let round = 0
+async function dressing(size) {
+  const mine = ++round, dir = size > 2048 ? '4k' : size > 1024 ? '2k' : '1k', kinds = ['base.webp', 'normal.jpg', 'ao.webp', 'rough.webp', 'metal.webp']
+  const paths = F.sheets.map(s => [...kinds, ...(F.glow?.[s] ? ['glow.webp'] : [])].map(k => `${dir}/${s}_${k}`))
+  loaded = 0
+  wanted = paths.flat().reduce((a, p) => a + (F.sizes[p] || 0), 0)
+  show('Loading the texture sheets')
+  for (const [i, s] of F.sheets.entries()) {
+    const [b, n, a, r, m, g] = await Promise.all(paths[i].map(picture))
+    if (mine !== round) { [b, n, a, r, m, g].forEach(im => im && free(im)); return }
+    const fit = im => { if (im.width === size) return im; const c = room2d(size); c.getContext('2d').drawImage(im, 0, 0, size, size); free(im); return c }
+    const tint = (im, colour) => { const c = room2d(size), x = c.getContext('2d'); x.drawImage(im, 0, 0, size, size); x.globalCompositeOperation = 'multiply'; x.fillStyle = colour; x.fillRect(0, 0, size, size); free(im); return c }
+    const orm = room2d(size), x = orm.getContext('2d')                       // three grey sheets go into red, green and blue of one
+    x.globalCompositeOperation = 'lighter'
+    for (const [im, colour] of [[a, '#f00'], [r, '#0f0'], [m, '#00f']]) { const c = tint(im, colour); x.drawImage(c, 0, 0); free(c) }
+    const old = maps[s]
+    maps[s] = { base: texture(fit(b), true), normal: texture(fit(n)), orm: texture(orm), ...(g ? { glow: texture(fit(g), true) } : {}) }
+    for (const [id, mat] of cache) if (id.split(',')[1] === s) { mat.dispose(); cache.delete(id) }
+    if (old) Object.values(old).forEach(t => t.dispose())
+    redraw()
+  }
+  wanted = 0
+  $('wait').hidden = true
+}
+
+// ---------- picking: one pixel is drawn with the number of the object and its distance
+const skinned = `attribute float obj;varying float vObj;varying vec3 vP;
+#include <common>
+#include <skinning_pars_vertex>
+void main(){vObj=obj;
+#include <skinbase_vertex>
+#include <begin_vertex>
+#include <skinning_vertex>
+#include <project_vertex>
+vP=mvPosition.xyz;}`
+const pickMat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, blending: THREE.NoBlending, vertexShader: skinned, fragmentShader: 'varying float vObj;varying vec3 vP;void main(){float d=length(vP)/40.;vec3 e=fract(d*vec3(1.,255.,65025.));e.xy-=e.yz/255.;gl_FragColor=vec4(e,(floor(vObj+.5)+1.)/255.);}' })
+const glow = new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, uniforms: { pick: { value: -1 } }, vertexShader: skinned, fragmentShader: 'uniform float pick;varying float vObj;void main(){if(abs(vObj-pick)>.5)discard;gl_FragColor=vec4(.89,.42,.31,.5);}' })
+const spot = new THREE.WebGLRenderTarget(1, 1), lit = []
+let chosen = -1
+function pick(ev) {
+  const r = canvas.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, px = new Uint8Array(4)
+  const hidden = [extras, bones, ...wires, ...lit].filter(o => o?.visible)
+  hidden.forEach(o => { o.visible = false })
+  camera.setViewOffset(r.width, r.height, x, y, 1, 1)
+  scene.overrideMaterial = pickMat
+  gl.setRenderTarget(spot)
+  gl.clear()
+  gl.render(scene, camera)
+  gl.readRenderTargetPixels(spot, 0, 0, 1, 1, px)
+  gl.setRenderTarget(null)
+  scene.overrideMaterial = null
+  camera.clearViewOffset()
+  hidden.forEach(o => { o.visible = true })
+  if (!px[3]) return null
+  const far = (px[0] / 255 + px[1] / 65025 + px[2] / 16581375) * 40, ray = new THREE.Raycaster()
+  ray.setFromCamera(new THREE.Vector2(x / r.width * 2 - 1, 1 - y / r.height * 2), camera)
+  return { object: px[3] - 1, at: ray.ray.at(far, new THREE.Vector3()) }
+}
+function mark(object) {
+  chosen = object
+  glow.uniforms.pick.value = object
+  $('tag').hidden = object < 0
+  if (object >= 0) {
+    const p = pieces.find(p => p.userData.count[object]), g = F.groups[p.userData.group]
+    $('tagname').textContent = F.objects[object]
+    $('taginfo').textContent = `${g}, ${p.userData.count[object].toLocaleString('en')} triangles, ${F.glass?.[p.userData.sheet] ? 'see-through glass' : `texture sheet ${p.userData.sheet.replaceAll('_', ' ')}`}`
+    $('tagonly').onclick = () => only(p.userData.group)
+    $('taghide').onclick = () => { S.off.push(p.userData.group); mark(-1); parts() }
+  }
+  lit.forEach(l => { l.visible = object >= 0 && !!l.userData.count[object] && !S.off.includes(l.userData.group) })
+  redraw()
+}
+
+// ---------- camera
+const whole = new THREE.Box3()
+let flight = null
+function go(target, from, distance) {
+  const end = target.clone().addScaledVector(from.clone().normalize(), distance)
+  if (calm) { controls.target.copy(target); camera.position.copy(end); redraw(); return }
+  flight = { t: 0, a: camera.position.clone(), b: end, c: controls.target.clone(), d: target.clone() }
+  redraw()
+}
+const reach = (size, wide) => { const v = Math.tan(camera.fov * Math.PI / 360); return Math.max(size / 2 / v, wide / 2 / v / camera.aspect) }
+const spread = s => { const wide = Math.hypot(s.x, s.z); return reach(Math.max(s.y, wide * .62) * 1.42, wide * 1.22) + wide * .25 }
+function box(list) {
+  const b = new THREE.Box3(), v = new THREE.Vector3()
+  for (const p of list) { const n = p.geometry.attributes.position.count, step = Math.max(1, n / 2500 | 0); for (let i = 0; i < n; i += step) b.expandByPoint(p.getVertexPosition(i, v).applyMatrix4(p.matrixWorld)) }
+  return b
+}
+function eye(which, now) {
+  if (whole.isEmpty()) return                                              // still loading
+  const h = whole.max.y - whole.min.y, prop = !F.bones, slim = stage.clientWidth < 560      // on a phone the name stands above the head
+  const s = whole.getSize(new THREE.Vector3()), c = whole.getCenter(new THREE.Vector3()), mid = prop ? c : new THREE.Vector3(0, whole.min.y + h * (slim ? .6 : .455), s.z < h * .8 ? 0 : c.z)
+  const wide = s.z < h * .8 ? 1.15 : 1.08 * ({ side: s.z, front: s.x + s.z * .2, back: s.x + s.z * .3 }[which] || s.x * .9 + s.z * .45)      // an animal is longer than it is tall
+  const far = prop ? spread(s) : reach(h * (slim ? 1.62 : 1.3), wide) + (s.z < h * .8 ? 0 : s.z * .2)
+  if (prop && which === 'head') return go(mid, new THREE.Vector3(-.18, 1, .55), far)
+  if (which === 'head') {
+    const b = box(pieces.filter(p => F.head.includes(F.groups[p.userData.group]))), skull = F.faces?.length && scene.getObjectByName('head')
+    if (skull) { const c = skull.getWorldPosition(new THREE.Vector3()); b.expandByPoint(c.clone().add(new THREE.Vector3(-.1, -.07, 0))).expandByPoint(c.add(new THREE.Vector3(.1, .2, .1))) }      // the whole face, not only hair and hat
+    const s = b.getSize(new THREE.Vector3())
+    const deep = Math.max(0, s.z - .35) * .75                                // a long snout reaches towards the camera
+    return go(b.getCenter(new THREE.Vector3()), new THREE.Vector3(deep ? -.75 : -.42, deep ? .12 : .06, 1), reach(s.y * 1.35, Math.max(s.x * 1.15, deep ? s.z * .8 : 0)) + deep)
+  }
+  const way = { whole: prop ? new THREE.Vector3(.6, .34, 1) : new THREE.Vector3(-.5, .1, 1), front: new THREE.Vector3(0, .04, 1), side: new THREE.Vector3(1, .04, 0), back: new THREE.Vector3(.22, .06, -1) }[which]
+  if (!now) return go(mid, way, far)
+  controls.target.copy(mid)                                                // the first view, without a flight
+  camera.position.copy(mid).addScaledVector(way.normalize(), far)
+}
+function visit(group) {
+  const b = box(pieces.filter(p => p.userData.group === group)), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()), d = camera.position.clone().sub(controls.target)
+  go(c, d.lengthSq() ? d : new THREE.Vector3(0, 0, 1), Math.max(.3, reach(s.y * 1.3, Math.max(s.x, s.z) * 1.25)))
+}
+
+// ---------- drawing, only when something changes
+let dirty = true, mixer, actions = {}, action = null, bones = null, root, figure
+const redraw = () => { dirty = true }, clock = new THREE.Clock()
+function draw() {
+  const w = stage.clientWidth, h = stage.clientHeight, split = S.compare && S.mode !== 'finished'
+  gl.setScissorTest(split)
+  if (split) {
+    const x = Math.round(w * S.cut)
+    dress('finished'); gl.setScissor(0, 0, x, h); gl.render(scene, camera)
+    dress(S.mode); gl.setScissor(x, 0, w - x, h); gl.render(scene, camera)
+    gl.setScissorTest(false)
+  } else { dress(S.mode); gl.render(scene, camera) }
+}
+gl.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), .1)
+  let move = dirty
+  dirty = false
+  if (mixer && (S.play && action || fading > 0)) { fading -= dt; mixer.update(S.play ? dt * S.speed : dt); if (action && document.activeElement !== $('time')) $('time').value = action.time / action.getClip().duration * 1000; move = true }
+  if (flight) {
+    flight.t = Math.min(1, flight.t + dt / .55)
+    const k = 1 - (1 - flight.t) ** 3
+    camera.position.lerpVectors(flight.a, flight.b, k)
+    controls.target.lerpVectors(flight.c, flight.d, k)
+    if (flight.t === 1) flight = null
+    move = true
+  }
+  if (controls.update(dt)) move = true
+  if (move) draw()
+})
+new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; gl.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); redraw() }).observe(stage)
+
+// ---------- facial expressions
+function face(k) {
+  S.face = k
+  for (const b of $('faces').children) b.setAttribute('aria-checked', +b.dataset.face === k)
+  const from = pieces.map(p => (p.morphTargetInfluences || []).slice()), t0 = performance.now()
+  const step = t => {
+    const x = calm ? 1 : Math.min(1, Math.max(0, (t - t0) / 220)), s = x * x * (3 - 2 * x)
+    pieces.forEach((p, i) => { const w = p.morphTargetInfluences; if (w) for (let j = 0; j < w.length; j++) w[j] = from[i][j] + ((j === k ? 1 : 0) - from[i][j]) * s })
+    redraw()
+    if (x < 1) requestAnimationFrame(step)
+  }
+  requestAnimationFrame(step)
+}
+
+// ---------- movements
+let fading = 0
+function clip(name) {
+  S.clip = name
+  const next = actions[name] || null
+  if (!next) { Object.values(actions).forEach(a => a.stop()); mixer.update(0); root.skeleton?.pose(); action = null }
+  else if (next !== action) {
+    if (action) { next.reset().play(); if (S.play && !calm) { action.fadeOut(.25); next.fadeIn(.25); fading = .3 } else action.stop() } else next.reset().setEffectiveWeight(1).play()
+    action = next
+    mixer.update(0)
+  }
+  $('time').value = 0
+  $('time').disabled = $('play').disabled = !action
+  for (const b of $('clips').children) b.setAttribute('aria-checked', b.dataset.clip === name)
+  redraw()
+}
+function play(on) { S.play = on; $('play').setAttribute('aria-pressed', on); $('play').textContent = on ? 'Playing' : 'Stopped, press to play'; redraw() }
+
+// ---------- panel
+function setMode(m) {
+  S.mode = m
+  for (const b of $('modes').children) b.setAttribute('aria-checked', b.dataset.mode === m)
+  $('about').textContent = MODES.find(x => x[0] === m)[2]
+  $('relief').hidden = m !== 'clay'
+  $('compare').hidden = m === 'finished'
+  $('cut').hidden = !S.compare || m === 'finished'
+  redraw()
+}
+function wire(on) {
+  S.wire = on
+  $('wire').setAttribute('aria-pressed', on)
+  if (on && !wires.length) {
+    const m = new THREE.MeshBasicMaterial({ color: '#0d100f', wireframe: true, transparent: true, opacity: .42, toneMapped: false })
+    for (const p of pieces) { const w = twin(p, m); wires.push(w) }
+  }
+  parts()
+}
+function twin(p, material) {
+  const t = p.isSkinnedMesh ? new THREE.SkinnedMesh(p.geometry, material) : new THREE.Mesh(p.geometry, material)
+  if (p.isSkinnedMesh) t.bind(p.skeleton, p.bindMatrix)
+  t.frustumCulled = false
+  t.userData = p.userData
+  if (p.morphTargetInfluences) { t.morphTargetInfluences = p.morphTargetInfluences; t.morphTargetDictionary = p.morphTargetDictionary }
+  p.parent.add(t)
+  return t
+}
+function skeleton(on) {
+  S.bones = on
+  $('bones').setAttribute('aria-pressed', on)
+  if (on && !bones) {
+    bones = new THREE.SkeletonHelper(figure)
+    bones.material = new THREE.LineBasicMaterial({ color: '#df6a4f', depthTest: false, transparent: true, toneMapped: false })
+    bones.renderOrder = 5
+    scene.add(bones)
+  }
+  if (bones) bones.visible = on
+  redraw()
+}
+function parts() {
+  for (const p of [...pieces, ...wires]) p.visible = !S.off.includes(p.userData.group)
+  for (const w of wires) w.visible &&= S.wire
+  for (const l of lit) l.visible = chosen >= 0 && !!l.userData.count[chosen] && !S.off.includes(l.userData.group)
+  document.querySelectorAll('#list input').forEach((c, i) => { c.checked = !S.off.includes(i) })
+  redraw()
+}
+function only(g) { S.off = F.groups.map((_, i) => i).filter(i => i !== g); parts(); visit(g) }
+function backdrop(b) { S.back = b; stage.dataset.back = b; $('back').value = b; floor.material.opacity = b === 'dark' ? .42 : .26; redraw() }
+function lighting() { const a = S.sun * Math.PI / 180; lamps.rotation.y = a; scene.environmentRotation.y = a; scene.environmentIntensity = 1.35 * S.power; key.intensity = 2.7 * S.power; rim.intensity = 2 * S.power; redraw() }
+function controlsOn() {
+  if (!F.bones) {
+    $('move').hidden = true
+    $('bones').hidden = true
+    document.querySelector('[data-eye=head]').textContent = 'Top'
+    document.querySelector('[data-eye=whole]').textContent = 'Whole prop'
+    $('covered').textContent = 'Tick to show or hide. A name takes you to the part.'
+    $('keys').hidden = true
+  }
+  for (const [id, name] of MODES) { const b = make('button', name); b.dataset.mode = id; b.setAttribute('role', 'radio'); b.onclick = () => setMode(id); $('modes').append(b) }
+  for (const c of ['Building pose', ...F.movements]) { const b = make('button', c); b.dataset.clip = c; b.setAttribute('role', 'radio'); b.onclick = () => clip(c); $('clips').append(b) }
+  if (F.faces?.length) {
+    $('faceset').hidden = false
+    for (const [k, c] of [[-1, 'Calm'], ...F.faces.map((c, i) => [i, c])]) { const b = make('button', c); b.dataset.face = k; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', k < 0); b.onclick = () => { face(k); if (k >= 0 && camera.position.distanceTo(controls.target) > 1.6) eye('head') }; $('faces').append(b) }
+  }
+  F.groups.forEach((g, i) => {
+    const li = make('li'), l = make('label'), c = make('input'), to = make('button', g), just = make('button', 'Only'), n = pieces.filter(p => p.userData.group === i).reduce((a, p) => a + p.userData.triangles, 0)
+    c.type = 'checkbox'; c.id = `part${i}`; c.setAttribute('aria-label', `Show ${g}`)
+    c.onchange = () => { S.off = S.off.filter(x => x !== i); if (!c.checked) S.off.push(i); parts() }
+    to.append(make('span', `${n.toLocaleString('en')} triangles`))
+    to.onclick = () => { S.off = S.off.filter(x => x !== i); parts(); visit(i) }
+    just.setAttribute('aria-label', `Show only ${g}`)
+    just.onclick = () => only(i)
+    l.append(c); li.append(l, to, just); $('list').append(li)
+  })
+  const kinds = [['base', 'webp', 'Base colour'], ['normal', 'jpg', 'Normal map'], ['rough', 'webp', 'Roughness'], ['metal', 'webp', 'Metalness'], ['ao', 'webp', 'Occlusion']]
+  for (const s of F.sheets) {
+    const on = [...new Set(pieces.filter(p => p.userData.sheet === s).map(p => F.groups[p.userData.group]))], row = make('div')
+    row.className = 'maps'
+    $('maps').append(make('p', on.join(', ')), row)
+    for (const [k, end, what] of [...kinds, ...(F.glow?.[s] ? [['glow', 'webp', 'Glow']] : [])]) {
+      const b = make('button'), im = make('img')
+      im.src = `thumb/${s}_${k}.webp`; im.alt = `${what}, sheet ${s.replaceAll('_', ' ')}`; im.loading = 'lazy'
+      b.append(im)
+      b.onclick = () => { $('bigname').textContent = `${what}, sheet ${s.replaceAll('_', ' ')}`; $('bigimg').src = `2k/${s}_${k}.${end}`; $('bigimg').alt = im.alt; $('big').showModal() }
+      row.append(b)
+    }
+  }
+  for (const [a, b] of [['Triangles', F.triangles.toLocaleString('en')], ['Points', F.points.toLocaleString('en')], ['Single objects', F.single || F.objects.length], ...(F.bones ? [['Bones', F.bones], ['Movements', F.movements.join(', ')]] : []), ['Texture sheets', `${F.sheets.length} ${F.sheets.length > 1 ? "sets" : "set"}, made in 4K`], F.bones ? ['Height', `${(whole.max.y - whole.min.y).toFixed(2)} m`] : ['Size', whole.getSize(new THREE.Vector3()).toArray().map(x => x.toFixed(2)).join(' × ') + ' m']]) $('numbers').append(make('dt', a), make('dd', b))
+  const names = { see: 'Look', ...(F.bones ? { move: 'Movement' } : {}), light: 'Light', parts: 'Parts', sheets: 'Textures', facts: 'Numbers' }
+  for (const [id, name] of Object.entries(names)) { const b = make('button', name); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === 'see'); b.onclick = () => { for (const k of Object.keys(names)) $(k).classList.toggle('on', k === id); for (const t of $('tabs').children) t.setAttribute('aria-selected', t === b); $('panel').scrollTop = 0 }; $('tabs').append(b) }
+}
+$('wire').onclick = () => wire(!S.wire)
+$('bones').onclick = () => skeleton(!S.bones)
+$('relief').onclick = () => { S.relief = !S.relief; $('relief').setAttribute('aria-pressed', S.relief); redraw() }
+$('compare').onclick = () => { S.compare = !S.compare; $('compare').setAttribute('aria-pressed', S.compare); setMode(S.mode); cut(S.cut) }
+$('play').onclick = () => play(!S.play)
+$('time').oninput = e => { if (!action) return; play(false); action.time = e.target.value / 1000 * action.getClip().duration * .9999; mixer.update(0); redraw() }
+$('speed').onchange = e => { S.speed = +e.target.value }
+$('sun').oninput = e => { S.sun = +e.target.value; lighting() }
+$('power').oninput = e => { S.power = e.target.value / 100; lighting() }
+$('back').onchange = e => backdrop(e.target.value)
+$('size').onchange = e => { S.size = +e.target.value; dressing(S.size).catch(trouble) }
+$('all').onclick = () => { S.off = []; parts() }
+$('tagclose').onclick = () => mark(-1)
+$('shut').onclick = () => $('big').close()
+$('zoom').onclick = () => { const on = $('sheetbox').classList.toggle('real'); $('zoom').setAttribute('aria-pressed', on) }
+$('turn').onclick = () => { S.turn = controls.autoRotate = !S.turn; $('turn').setAttribute('aria-pressed', S.turn); redraw() }
+if (!document.fullscreenEnabled) $('full').hidden = true
+$('full').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen()).catch(() => { $('full').hidden = true })
+document.querySelectorAll('[data-eye]').forEach(b => { b.onclick = () => eye(b.dataset.eye) })
+function cut(x) { S.cut = Math.min(.98, Math.max(.02, x)); $('cut').style.left = S.cut * 100 + '%'; $('cut').setAttribute('aria-valuenow', Math.round(S.cut * 100)); redraw() }
+$('cut').onpointerdown = e => { $('cut').setPointerCapture(e.pointerId); $('cut').onpointermove = m => cut((m.clientX - stage.getBoundingClientRect().left) / stage.clientWidth) }
+$('cut').onpointerup = $('cut').onpointercancel = () => { $('cut').onpointermove = null }
+$('cut').onkeydown = e => { const d = { ArrowLeft: -.03, ArrowRight: .03 }[e.key]; if (d) { cut(S.cut + d); e.preventDefault() } }
+
+// one press names an object, two presses make it the middle
+let down = null, last = 0
+canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, e.pointerId]; flight = null; $('hint').style.opacity = 0 })
+canvas.addEventListener('pointerup', e => {
+  if (!down || down[2] !== e.pointerId || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || e.button > 0 || !pieces.length) return
+  const hit = pick(e), twice = e.timeStamp - last < 380
+  last = e.timeStamp
+  if (twice) { if (hit) go(hit.at, camera.position.clone().sub(controls.target), Math.max(.35, camera.position.distanceTo(hit.at) * .5)); return }
+  mark(hit ? hit.object : -1)
+})
+canvas.addEventListener('wheel', () => { $('hint').style.opacity = 0; flight = null }, { passive: true })
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|BUTTON)$/.test(e.target.tagName) && e.key === ' ' || e.target.tagName === 'SELECT' || $('big').open || !pieces.length) return
+  const k = e.key.toLowerCase()
+  if (k >= '1' && k <= '9') setMode(MODES[k - 1][0]); else if (k === 'w') wire(!S.wire); else if (k === 'b' && F.bones) skeleton(!S.bones); else if (k === 'r') eye('whole'); else if (k === ' ') { play(!S.play); e.preventDefault() }
+})
+$('hint').textContent = matchMedia('(pointer:coarse)').matches ? 'Turn with one finger, zoom with two. Tap a part for its name.' : 'Drag to turn, scroll to zoom, right-drag to move. Click a part to name it, double-click to look closer.'
+setTimeout(() => { $('hint').style.opacity = 0 }, 14000)
+const trouble = e => { console.error(e); wanted = 0; $('wait').hidden = false; $('say').textContent = `Something did not load: ${e.message}` }
+
+// ---------- start
+async function start() {
+  F = await (await fetch('facts.json')).json()
+  $('name').textContent = F.title
+  $('line').textContent = F.line
+  wanted = F.sizes['model.glb'] + F.sizes['labels.bin']
+  show('Loading the model')
+  const [model, labels] = await Promise.all([file('model.glb'), file('labels.bin')])
+  const gltf = await new GLTFLoader().parseAsync(await model.arrayBuffer(), ''), bytes = new Uint8Array(await labels.arrayBuffer()), slice = {}
+  let at = 0
+  for (const [name, n] of F.labels) { slice[name] = bytes.subarray(at, at + n); at += n }
+  scene.add(gltf.scene)
+  gltf.scene.updateMatrixWorld(true)
+  gltf.scene.traverse(o => { if (o.isMesh) pieces.push(o) })
+  const prop = !F.bones
+  for (const p of pieces) {
+    const name = p.material.name, [sheet, group] = name.split('|'), own = slice[name], index = p.geometry.index, obj = new Float32Array(p.geometry.attributes.position.count), count = {}
+    for (let i = 0; i < own.length; i++) { count[own[i]] = (count[own[i]] || 0) + 1; for (let k = 0; k < 3; k++) obj[index.getX(i * 3 + k)] = own[i] }
+    p.geometry.setAttribute('obj', new THREE.BufferAttribute(obj, 1))
+    p.userData = { sheet, group: +group, triangles: own.length, count }
+    p.castShadow = p.receiveShadow = !F.glass?.[sheet]
+    p.frustumCulled = false
+    whole.union(p.geometry.boundingBox || (p.geometry.computeBoundingBox(), p.geometry.boundingBox))
+  }
+  for (const p of pieces) { const l = twin(p, glow); l.visible = false; l.renderOrder = 4; lit.push(l) }
+  root = pieces[0]
+  figure = gltf.scene
+  mixer = new THREE.AnimationMixer(gltf.scene)
+  for (const c of gltf.animations) actions[c.name] = mixer.clipAction(c)
+  controlsOn()
+  const h = whole.max.y - whole.min.y
+  if (prop) {
+    const s = whole.getSize(new THREE.Vector3()), k = Math.max(s.x, s.y, s.z) / 1.9
+    whole.getCenter(controls.target)
+    camera.position.copy(controls.target).addScaledVector(new THREE.Vector3(.6, .34, 1).normalize(), spread(s))
+    aim.position.copy(controls.target)                                     // light, shadow and the close limit in the size of the thing
+    key.position.set(-2.2, 2.6, 3).multiplyScalar(k * 1.2).add(controls.target)
+    rim.position.set(2.2, 1.8, -3).multiplyScalar(k * 1.2).add(controls.target)
+    Object.assign(key.shadow.camera, { left: -1.5 * k, right: 1.5 * k, top: 1.5 * k, bottom: -1.5 * k, near: .2 * k, far: 9 * k })
+    key.shadow.camera.updateProjectionMatrix()
+    key.shadow.normalBias = .012 * k
+    blob.scale.set(Math.max(.2, s.x * 1.25), 1, Math.max(.2, s.z * 1.35))
+    blob.position.set(controls.target.x, .001, controls.target.z)
+    floor.scale.setScalar(Math.max(.3, k))
+    controls.minDistance = .08 * k
+    controls.maxDistance = 9 * k
+    camera.near = .01 * k
+    camera.updateProjectionMatrix()
+    lamps.position.copy(controls.target)                                   // the lamps turn round the middle of the thing
+    for (const l of [key, rim]) l.position.sub(controls.target)
+  } else {
+    eye('whole', true)
+  }
+  for (const o of [...$('size').options]) if (!Object.keys(F.sizes).some(p => p.startsWith(o.value / 1024 + 'k/'))) o.remove()
+  $('size').value = S.size
+  $('speed').value = S.speed
+  $('sun').value = S.sun
+  $('power').value = S.power * 100
+  controls.autoRotate = S.turn
+  $('turn').setAttribute('aria-pressed', S.turn)
+  $('compare').setAttribute('aria-pressed', S.compare)
+  $('relief').setAttribute('aria-pressed', S.relief)
+  backdrop(S.back); lighting(); setMode(S.mode); cut(S.cut); parts()
+  if (F.bones) { play(S.play); clip(S.clip) } else if (!calm) { S.turn = controls.autoRotate = true; $('turn').setAttribute('aria-pressed', true) }
+  if (S.wire) wire(true)
+  if (S.bones) skeleton(true)
+  if (S.size > 1024 && F.sizes[`1k/${F.sheets[0]}_base.webp`]) await dressing(1024)   // something to see at once, then the sharper ones
+  await dressing(S.size)
+}
+start().catch(trouble)
+window.viewer = { face, gl, draw, mixerStep: d => { mixer.update(d); draw() }, S, pieces, setMode, clip, play, eye, mark, only, wire, skeleton, scene, camera, controls, redraw, maps }
+</script>
+</body>
+</html>
