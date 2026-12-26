@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habitat Sanitation Shift in 3D</title>
+<meta name="description" content="These movements belong to a sanitation steward in a closed-loop habitat where grit and lint threaten the scrubbers and common decks. The steward keeps a broad, stable base in grippy boots, using long pushes and low, careful reaches while the artificial gravity holds firm.">
+<meta property="og:type" content="website"><meta property="og:title" content="Habitat Sanitation Shift"><meta property="og:description" content="These movements belong to a sanitation steward in a closed-loop habitat where grit and lint threaten the scrubbers and common decks. The steward keeps a broad, stable base in grippy boots, using long pushes and low, careful reaches while the artificial gravity holds firm.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--room:#1d2221;--panel:#262c2a;--line:#414a46;--ink:#f1ecdf;--soft:#b9bbaf;--cloth:#d6c39a;--scarf:#df6a4f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--room);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",system-ui,sans-serif;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) 348px;overflow:hidden}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:23px;margin-bottom:12px}p{margin:0}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);border-radius:4px;background:none;padding:6px 12px;cursor:pointer;text-align:start}
+button:hover{border-color:var(--cloth)}
+button[aria-pressed=true],button[aria-checked=true]{background:var(--cloth);border-color:var(--cloth);color:#1d2221;font-weight:600}
+:focus-visible{outline:3px solid var(--scarf);outline-offset:2px}
+main{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 62%,#59625d,#222826 78%)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:absolute;inset:16px 20px auto;pointer-events:none}
+.ways{display:flex;flex-wrap:wrap;gap:0 20px}.ways a{pointer-events:auto;display:inline-flex;align-items:center;min-height:40px;color:inherit;text-underline-offset:4px}.ways a:hover{color:var(--cloth)}
+#tools{position:absolute;left:20px;right:20px;bottom:18px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+#tools button{flex:none;background:#262c2ae0}#tools button[aria-pressed=true]{background:var(--cloth)}
+#wait{position:absolute;left:20px;bottom:84px;background:#262c2af0;padding:12px 14px;border-radius:4px}
+aside{background:var(--panel);overflow-y:auto;padding:4px 20px 28px}
+section{padding:20px 0;border-bottom:1px solid var(--line)}section:last-child{border:0}
+#moves{display:grid;gap:6px}#moves button{display:flex;justify-content:space-between;gap:12px}#moves span{color:var(--soft)}#moves [aria-checked=true] span{color:inherit;font-weight:500}
+#what,.note{color:var(--soft)}
+.row{display:flex;gap:6px}.row button{flex:1;text-align:center}
+label{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:10px;min-height:44px}
+input[type=range]{width:100%;height:44px;accent-color:var(--scarf);margin:0}
+select{min-height:44px;background:var(--room);border:1px solid var(--line);border-radius:4px;padding:0 8px;width:100%}
+@media(max-width:820px){
+ body{grid-template:minmax(0,1fr) minmax(0,42%)/minmax(0,1fr)}
+ aside{padding:0 16px 16px}section{padding:14px 0}header{inset:10px 16px auto}#tools{left:16px;right:16px;bottom:10px}#wait{left:16px;bottom:64px}
+ #moves{grid-template-columns:repeat(2,minmax(0,1fr))}#moves button{display:block}#moves span{display:block;font-size:14px}
+}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="stage">
+ <canvas id="view" tabindex="0" aria-label="3D figure. Drag to turn, scroll or pinch to zoom."></canvas>
+ <header><p class="ways"><a href="../../#motions">All motions</a><a href="../cobbler/">Next: Sidewalk Shoe Repair</a></p><h1>Habitat Sanitation Shift</h1><p>Six cleaning jobs in closed-loop quarters</p></header>
+ <p id="wait" role="status">Loading the movements</p>
+ <div id="tools"><button data-eye="0.75">Whole figure</button><button data-eye="0">Front</button><button data-eye="1.571">Side</button><button data-eye="3.142">Back</button><button id="turn" aria-pressed="false">Turntable</button><button id="full">Full screen</button></div>
+</main>
+<aside>
+ <section><h2>Movements</h2><div id="moves" role="radiogroup" aria-label="Movement"></div></section>
+ <section><h2 id="title"></h2>
+  <div class="row"><button id="play" aria-pressed="true">Playing</button><button id="bones" aria-pressed="false">Skeleton</button></div>
+  <label>Moment<input type="range" id="time" min="0" max="1000" value="0"></label>
+  <label>Speed<select id="speed"><option value="1">Normal</option><option value="0.5">Half</option><option value="0.25">Quarter</option><option value="0.1">One tenth</option></select></label>
+  <p id="what" style="margin-top:8px"></p></section>
+ <section><h2>About this set</h2><p class="note">These movements belong to a sanitation steward in a closed-loop habitat where grit and lint threaten the scrubbers and common decks. The steward keeps a broad, stable base in grippy boots, using long pushes and low, careful reaches while the artificial gravity holds firm.</p><p class="note" id="numbers" style="margin-top:10px"></p></section>
+</aside>
+<script>setTimeout(() => { if (!window.viewerStarted) document.getElementById('wait').textContent = 'The 3D library did not load. Check the connection and open the page again.' }, 25000)</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+window.viewerStarted = true
+const INFO = {"title": "Habitat Sanitation Shift", "line": "Six cleaning jobs in closed-loop quarters", "story": "These movements belong to a sanitation steward in a closed-loop habitat where grit and lint threaten the scrubbers and common decks. The steward keeps a broad, stable base in grippy boots, using long pushes and low, careful reaches while the artificial gravity holds firm.", "bones": 53, "moves": [{"name": "DeckScour", "title": "Deck scour", "loop": true, "seconds": 3.2, "what": "The steward takes a long staggered stance with the right foot back on its ball, both knees softly bent, and never moves either foot. Both hands grip the same straight, sloping scrubber shaft, the right hand at the top and the left lower down, with the shaft end resting on the deck ahead. Two calm strokes travel along the shaft as the arms lengthen, the chest leans forward and the weight shifts from the rear leg to the front. The movement returns smoothly to its compact starting pose to complete an unbroken loop."}, {"name": "GrateBrush", "title": "Grate brush", "loop": true, "seconds": 3.6, "what": "The steward bends deeply with feet wide apart, knees bent, back long and head looking down at the brush hand, while the left hand rests on the left knee and takes some weight. The right hand holds a brush in a closed fist just above the deck ahead and works it evenly side to side, with the chest turning a little in support. Four equal strokes build a smooth loop, and both feet remain firmly planted with flat soles throughout."}, {"name": "TrapCrouch", "title": "Trap crouch", "loop": false, "seconds": 4.0, "what": "The steward stands with feet wide apart and never steps, then lowers into a deep balanced crouch with both soles flat. In the crouch the left hand rests on the left knee while the right wrist turns twice in place. The steward then rises smoothly holding the retrieved tray level on both hands, turns to the left and sets it down at waist height. The movement ends upright with the fingers open and the feet still wide."}, {"name": "SqueegeePull", "title": "Squeegee pull", "loop": true, "seconds": 3.5, "what": "Stand with both feet flat and shoulder-width apart, raise both hands above the head as though setting a squeegee against a wall, and keep the fingers wrapped around its absent handle. Pull the hands straight down to the belt in one long, even stroke while bending the knees and drawing the shoulders back; then relax the elbows and raise the contact pose again. The heels stay down and the pelvis counters the reach as the ribs lift and lower. Keep each pull heavier and slower than the easy upward return. The top and bottom hand positions repeat without a pause, making a full loop."}, {"name": "WallSpot", "title": "Wall spot", "loop": false, "seconds": 3.1, "what": "The steward faces the wall from the start with the balls of both feet fixed and the left hand held low as a counterweight. The heels rise and sink while the right hand rises smoothly to the high wall and rests palm-flat against it. The hand then makes three eased small circles, growing from rest and returning to rest, before it pauses and lowers. The heels settle, the hand returns low, and the head stays level."}, {"name": "MatRoll", "title": "Mat roll", "loop": false, "seconds": 4.3, "what": "The steward stands in a fixed stagger with the left foot forward, the right heel raised on the ball of the foot and the rear knee clear of the deck. Bending deeply at hips and knees with the head toward the hands, the steward works both hands over a floor mat roll, pushing it forward in three flat arcs while the wrists curl and the pelvis follows, then drawing back for each new grip. After the last push the hands open, a brief rest follows, and the steward rises smoothly to a relaxed stance with arms hanging loosely at the sides. Both feet stay in their original places throughout and never step."}]}
+const $ = id => document.getElementById(id), canvas = $('view'), stage = $('stage')
+let gl
+try { gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }) } catch (e) { $('wait').textContent = 'This browser cannot show 3D graphics (WebGL is off).'; throw e }
+gl.setPixelRatio(Math.min(devicePixelRatio, 2))
+gl.toneMapping = THREE.NeutralToneMapping
+gl.shadowMap.enabled = true
+gl.shadowMap.type = THREE.PCFSoftShadowMap
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, .05, 60), controls = new OrbitControls(camera, canvas)
+Object.assign(controls, { enableDamping: true, dampingFactor: .09, minDistance: .6, maxDistance: 14, autoRotateSpeed: 1.6 })
+scene.environment = new THREE.PMREMGenerator(gl).fromScene(new RoomEnvironment(), .03).texture
+scene.environmentIntensity = .55
+const key = new THREE.DirectionalLight('#fff0dc', 2.4)
+key.position.set(-2.2, 3.8, 3)
+key.castShadow = true
+key.shadow.mapSize.set(2048, 2048)
+Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2.2, bottom: -2, near: .5, far: 10 })
+key.shadow.bias = -.0004
+key.shadow.normalBias = .012
+const floor = new THREE.Mesh(new THREE.CircleGeometry(4, 48).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: .42 }))
+floor.receiveShadow = true
+scene.add(key, floor)
+
+function eye(turn) {
+  const wide = Math.max(1, .72 / camera.aspect), far = 4.7 * wide
+  controls.target.set(0, .92, 0)
+  camera.position.set(Math.sin(-turn) * far, 1.35, Math.cos(turn) * far)
+  controls.update()
+}
+function size() { const w = stage.clientWidth, h = stage.clientHeight; gl.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix() }
+new ResizeObserver(size).observe(stage)
+size()
+eye(.75)
+document.querySelectorAll('[data-eye]').forEach(b => { b.onclick = () => { spin(false); eye(+b.dataset.eye) } })
+const spin = on => { controls.autoRotate = on; $('turn').setAttribute('aria-pressed', on) }
+$('turn').onclick = () => spin(!controls.autoRotate)
+if (stage.requestFullscreen) $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen(); else $('full').hidden = true
+
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
+let mixer, actions = {}, now, t = 0, playing = !calm, bones
+const buttons = INFO.moves.map(m => {
+  const b = document.createElement('button'), s = document.createElement('span')
+  b.setAttribute('role', 'radio')
+  b.textContent = m.title
+  s.textContent = `${m.loop ? 'loop' : 'once'}, ${m.seconds.toFixed(1)} s`
+  b.append(s)
+  b.onclick = () => choose(m.name)
+  $('moves').append(b)
+  return b
+})
+$('numbers').textContent = `${INFO.moves.length} movements, ${INFO.bones} bones, 30 frames per second. The same skeleton as the newer characters.`
+function choose(name) {
+  now = INFO.moves.find(m => m.name === name) ?? INFO.moves[0]
+  t = 0
+  buttons.forEach((b, i) => { const on = INFO.moves[i] === now; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1 })
+  $('title').textContent = now.title
+  $('what').textContent = now.what
+  history.replaceState(null, '', '#' + now.name)
+  if (mixer) { mixer.stopAllAction(); actions[now.name].play(); pose() }
+}
+$('moves').onkeydown = ev => {
+  const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[ev.key]
+  if (!d) return
+  ev.preventDefault()
+  const i = (INFO.moves.indexOf(now) + d + INFO.moves.length) % INFO.moves.length
+  choose(INFO.moves[i].name)
+  buttons[i].focus()
+}
+const run = on => { playing = on; $('play').setAttribute('aria-pressed', on); $('play').textContent = on ? 'Playing' : 'Stopped' }
+run(playing)
+$('play').onclick = () => run(!playing)
+$('time').oninput = () => { run(false); t = $('time').value / 1000 * length(); pose() }
+$('bones').onclick = () => { if (!bones) return; bones.visible = !bones.visible; $('bones').setAttribute('aria-pressed', bones.visible) }
+addEventListener('hashchange', () => choose(location.hash.slice(1)))
+const length = () => actions[now.name]?.getClip().duration ?? 1
+const pose = () => mixer?.setTime(Math.min(t, length() - 1e-4))
+
+choose(location.hash.slice(1))
+new GLTFLoader().load('model.glb', g => {
+  g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false } })
+  scene.add(g.scene)
+  mixer = new THREE.AnimationMixer(g.scene)
+  for (const c of g.animations) actions[c.name] = mixer.clipAction(c)
+  bones = new THREE.SkeletonHelper(g.scene)
+  bones.visible = false
+  bones.material.depthTest = false
+  bones.setColors?.(new THREE.Color('#df6a4f'), new THREE.Color('#d6c39a'))
+  scene.add(bones)
+  $('wait').hidden = true
+  choose(now.name)
+}, undefined, () => { $('wait').textContent = 'The movements did not load. Open the page again.' })
+
+const clock = new THREE.Clock()
+gl.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), .1)
+  if (mixer && playing) {
+    const d = length()
+    t += dt * $('speed').value
+    if (now.loop) t %= d; else if (t > d + .9) t = 0                          // a movement that plays once rests at its end, then starts again
+    pose()
+    $('time').value = Math.min(t / d, 1) * 1000
+  }
+  controls.update(dt)
+  gl.render(scene, camera)
+})
+</script>
+</body>
+</html>
